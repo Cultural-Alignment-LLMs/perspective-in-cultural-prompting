@@ -1,0 +1,20 @@
+# Python packages for the whole project.
+# Install with: pip install -r requirements.txt
+# TODO: after the first successful run on Colab, pin the exact versions
+#       (e.g. package==1.2.3).
+
+# --- Running the language models ---
+torch
+transformers
+accelerate
+
+# --- Data processing and statistics ---
+numpy
+pandas
+scipy
+
+# --- Reading the WVS/EVS survey files (SPSS .sav format) ---
+pyreadstat
+
+# --- Figures ---
+matplotlib
