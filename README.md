@@ -40,7 +40,7 @@ In the full study, we compare model and human answer distributions with the Wass
 
 | File | Content |
 |---|---|
-| `test.ipynb` | Pilot: builds the prompts, extracts the answer distributions, and runs three checks of the method |
+| `TEST/test.ipynb` | Pilot: builds the prompts, extracts the answer distributions, and runs three checks of the method |
 | `requirements.txt` | Python packages |
 | `Research proposal (Yuqin Huang, Haoyang Yang).pdf` | Research proposal |
 
@@ -48,18 +48,19 @@ In the full study, we compare model and human answer distributions with the Wass
 
 You need an NVIDIA GPU that can hold a 7B model in 16-bit precision (about 15 GB for the weights alone). We use an L4 GPU (24 GB) on Google Colab.
 
-1. Clone or download this repository and open `test.ipynb`, for example in VS Code with the Colab extension.
+1. Clone or download this repository and open `TEST/test.ipynb`, for example in VS Code with the Colab extension.
 2. Select a GPU kernel.
 3. Install the packages. With your own GPU, run `pip install -r requirements.txt` in the project folder. A Colab kernel runs on a remote server and cannot see your local files, so upload `requirements.txt` there first, then run `%pip install -r requirements.txt` in a notebook cell.
 4. Run all cells from top to bottom. The first run downloads the model from Hugging Face (about 15 GB).
 
-The notebook writes three files to the working directory. On Colab, download them before the server shuts down.
+The notebook writes four files to the working directory. On Colab, download them before the server shuts down. Put all four files from the same run in `TEST/test_result/` and run `TEST/pilot_checks.ipynb` locally.
 
 | Output | Content |
 |---|---|
 | `pilot_raw.csv` | Probability of each option for every prompt |
 | `pilot_outside_options.csv` | Probability the model puts on anything other than the option letters |
 | `pilot_distributions.csv` | Final answer distributions, averaged over the 10 option orders |
+| `pilot_controls.csv` | Chance, mean and minimum correct-option probability per control. The first pilot was transcribed from the saved three-decimal summary. New runs export values before display rounding. |
 
 The random seed is fixed (42), so every run uses the same option orders. Package and model versions are not pinned yet; we will add them after the first complete run.
 
