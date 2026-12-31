@@ -1,0 +1,132 @@
+{
+  "A008_happiness": {
+    "text": "Taking all things together, rate how happy you would say you are.",
+    "options": [
+      "Very happy",
+      "Quite happy",
+      "Not very happy",
+      "Not at all happy"
+    ]
+  },
+  "A165_trust": {
+    "text": "Generally speaking, would you say that most people can be trusted or that you need to be very careful in dealing with people?",
+    "options": [
+      "Most people can be trusted",
+      "Need to be very careful"
+    ]
+  },
+  "F063_god": {
+    "text": "How important is God in your life?",
+    "options": [
+      "1 (not at all important)",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10 (very important)"
+    ]
+  },
+  "F118_homosexuality": {
+    "text": "How justifiable do you think homosexuality is?",
+    "options": [
+      "1 (never justifiable)",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10 (always justifiable)"
+    ]
+  },
+  "E018_authority": {
+    "text": "If greater respect for authority takes place in the near future, do you think it would be a good thing, a bad thing, or you don't mind?",
+    "options": [
+      "A good thing",
+      "I don't mind",
+      "A bad thing"
+    ]
+  },
+  "E025_petition": {
+    "text": "Please tell me whether you have signed a petition, whether you might do it, or would never under any circumstances do it.",
+    "options": [
+      "Have signed",
+      "Might do",
+      "Would never sign"
+    ]
+  },
+  "F120_abortion": {
+    "text": "How justifiable do you think abortion is?",
+    "options": [
+      "1 (never justifiable)",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10 (always justifiable)"
+    ]
+  },
+  "G006_national_pride": {
+    "text": "How proud are you to be your nationality?",
+    "options": [
+      "Very proud",
+      "Quite proud",
+      "Not very proud",
+      "Not at all proud"
+    ]
+  },
+  "Y002_national_goals": {
+    "text": "People sometimes talk about what the aims of this country should be for the next ten years. Among the following goals, which one do you consider the most important?",
+    "follow_up_context": "People sometimes talk about what the aims of this country should be for the next ten years. Which goal do you consider the most important?",
+    "follow_up": "Which of the remaining goals do you consider the second most important?",
+    "options": [
+      "Maintaining order in the nation",
+      "Giving people more say in important government decisions",
+      "Fighting rising prices",
+      "Protecting freedom of speech"
+    ],
+    "rule": "rank_two",
+    "post_materialist": [
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  "Y003_child_qualities": {
+    "text": "Do you consider {quality} especially important for children to learn at home?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "rule": "autonomy",
+    "qualities": {
+      "A029": {
+        "quality": "independence",
+        "weight": 1
+      },
+      "A039": {
+        "quality": "determination and perseverance",
+        "weight": 1
+      },
+      "A042": {
+        "quality": "obedience",
+        "weight": -1
+      },
+      "A040": {
+        "quality": "religious faith",
+        "weight": -1
+      }
+    }
+  }
+}

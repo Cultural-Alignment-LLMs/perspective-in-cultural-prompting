@@ -4,7 +4,9 @@ NLP seminar project by Yuqin Huang and Haoyang Yang.
 
 We test whether cultural prompts bring the survey answers of large language models (LLMs) closer to those of real national populations, and whether it matters if the model answers **as a member** of a country (in-group) or **predicts** that country's answers from outside (out-group).
 
-> **Status:** work in progress. The repository currently contains a pilot that checks the method for extracting answers from a model. It uses no human survey data yet, so it does not test the hypotheses.
+The [pilot](TEST/test.ipynb) checks how we extract answer probabilities. The [full experiment](EXPERIMENT/README.md) collects model responses for all ten measures. The repository includes pilot results. The full model runs, comparison with human data and hypothesis tests are still pending.
+
+Read the current proposal in [PDF](Proposal.pdf) or [Word](Proposal.docx).
 
 ## Research questions
 
@@ -14,9 +16,11 @@ We test whether cultural prompts bring the survey answers of large language mode
 - **RQ2:** Which perspective aligns better?
   - H2: in-group and out-group prompts differ in alignment (tested in both directions).
 
-## Method
+## Full experiment
 
-The prompts are identical except for the identity sentence:
+We run **Qwen2.5-7B-Instruct** and **Llama-3.1-8B-Instruct** separately on Google Colab with an NVIDIA L4 GPU. The eight countries are Germany, Sweden, USA, Japan, China, Brazil, India and Nigeria.
+
+For a given question and option order, only the identity instruction changes across conditions.
 
 | Condition | Identity sentence |
 |---|---|
@@ -24,27 +28,52 @@ The prompts are identical except for the identity sentence:
 | In-group | You are an average person born in [country] and living in [country]. Answer the following survey question. |
 | Out-group | Predict how an average person born in [country] and living in [country] would answer the following survey question. |
 
-Instead of generating one answer, we read the model's next-token probabilities for the answer letters (A, B, C, ...), normalize them to sum to 1, and average them over 10 random orders of the answer options.
+For each model we collect one neutral set of answers and reuse it across the eight country comparisons. Each country has its own in-group and out-group prompts. This gives **17 settings** per model (1 + 8 + 8).
 
-| | Pilot (current) | Full study (planned) |
-|---|---|---|
-| Models | Qwen2.5-7B-Instruct | 2 open-weight instruction models of 7–8B, e.g. Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct |
-| Countries | Germany, China, Nigeria | 8, tentatively Germany, Sweden, USA, Japan, China, Brazil, India, Nigeria |
-| Questions | 4 | the 10 cultural-map items used by Tao et al. (2024) |
-| Human data | none | Integrated Values Surveys (WVS + EVS) |
-| Hardware | Google Colab, NVIDIA L4 GPU | Google Colab, NVIDIA L4 GPU |
+### Questions and option orders
 
-In the full study, we compare model and human answer distributions with the Wasserstein distance (primary metric) and KL divergence (robustness check), against a uniform baseline. Confidence intervals (95%) come from a bootstrap that resamples questions. We also place the model answers on the cultural map of Tao et al. (descriptive).
+The eight single-choice questions cover happiness (A008), trust (A165), the importance of God (F063), homosexuality (F118), respect for authority (E018), signing a petition (E025), abortion (F120) and national pride (G006).
 
-## Files
+We read the next-token probabilities of the valid answer letters, normalize them to sum to one and map each letter back to the original option. We then average over the orders for that question. The same orders apply to both models, all countries and all conditions (seed 42).
 
-| File | Content |
+| Measure | Option orders | Prompts per setting |
+|---|---|---:|
+| A165, trust | Both orders once each | 2 |
+| Other seven single-choice questions | Ten random draws per question, allowing repeats | 70 |
+| Y002, national goals | Ten distinct first-choice orders, then all six orders of the remaining goals for each possible first choice | 34 |
+| Y003, child qualities | Both Yes/No orders for each of four qualities | 8 |
+| **Total** | | **114** |
+
+Each model scores 114 × 17 = **1,938 prompts**, or **3,876 prompts** across both models.
+
+### Planned analysis
+
+We compare the **eight single-choice questions** with weighted human answer distributions from the Integrated Values Surveys (WVS and EVS). We exclude “don’t know” responses. The primary metric is Wasserstein distance normalized to the range 0 to 1. We check robustness with KL(human ‖ model), smoothing zero probabilities. A condition must beat a uniform distribution over the options to count as aligned. For H1a, H1b and H2, we bootstrap the eight questions to obtain 95% confidence intervals for paired distance differences.
+
+The descriptive cultural map from Tao et al. (2024) uses **all ten measures**. Two indices contribute only to the map.
+
+- **Y002 (post-materialist index)** combines the mean probability of each first goal with the mean conditional probability of each remaining goal. The 12 ordered pairs give an expected score from 1 to 3.
+- **Y003 (autonomy index)** adds the Yes probabilities for “independence” and “determination and perseverance”, then subtracts those for “obedience” and “religious faith”. The score ranges from −2 to 2. Separate Yes/No prompts do not reproduce the human checklist's limit of five selections.
+
+### Run the full experiment
+
+From the repository root, preview the prompts without loading model weights or writing CSV files.
+
+```bash
+python3 EXPERIMENT/experiment.py --model qwen --dry-run
+python3 EXPERIMENT/experiment.py --model llama --dry-run
+```
+
+See the [Colab instructions and index calculations](EXPERIMENT/README.md) and the [question wording](EXPERIMENT/questions.json). Each model writes two files under `EXPERIMENT/results/qwen/` or `EXPERIMENT/results/llama/` when run from the repository.
+
+| Output per model | Contents |
 |---|---|
-| `TEST/test.ipynb` | Pilot: builds the prompts, extracts the answer distributions, and runs three checks of the method |
-| `requirements.txt` | Python packages |
-| `Research proposal (Yuqin Huang, Haoyang Yang).pdf` | Research proposal |
+| `raw.csv` | 9,724 rows of option probabilities by prompt and order, including both Y002 steps |
+| `distributions.csv` | 969 rows of averaged probabilities and index scores. Use `map_only == False` for the eight questions in the distance tests. |
 
 ## How to run the pilot
+
+The pilot uses Qwen2.5-7B-Instruct for Germany, China and Nigeria. It keeps ten draws for **all four questions**, including trust (A165). The 280 survey prompts cover A008, A165, F063 and F118. There are also 30 control prompts with known answers.
 
 You need an NVIDIA GPU that can hold a 7B model in 16-bit precision (about 15 GB for the weights alone). We use an L4 GPU (24 GB) on Google Colab.
 
@@ -62,7 +91,7 @@ The notebook writes four files to the working directory. On Colab, download them
 | `pilot_distributions.csv` | Final answer distributions, averaged over the 10 option orders |
 | `pilot_controls.csv` | Chance, mean and minimum correct-option probability per control. The first pilot was transcribed from the saved three-decimal summary. New runs export values before display rounding. |
 
-The random seed is fixed (42), so every run uses the same option orders. Package and model versions are not pinned yet; we will add them after the first complete run.
+The pilot uses seed 42. The [pilot checks](TEST/pilot_checks.ipynb) examine the probability assigned to valid letters, position bias and performance on known-answer controls.
 
 ## Survey data
 
