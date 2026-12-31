@@ -266,12 +266,21 @@ def main():
                      if spec.get("rule", "single") == "single"}
     model_id = MODELS[args.model]
     jobs = list(make_prompts(questions))
-    print(f"{model_id}: {len(questions)} questions, {len(jobs)} scored prompts")
+    print(f"{model_id}: {len(questions)} questions, {len(jobs):,} planned prompts")
     if args.dry_run:
+        print("Preview only. Showing the first option order under the neutral condition.")
         for job in jobs:
             if job.condition == "neutral" and job.order_id == 0:
-                chat, _ = make_chat(job, questions[job.question])
-                print(f"\n{job.question} {job.subquestion}")
+                spec = questions[job.question]
+                chat, _ = make_chat(job, spec)
+                label = job.question
+                if job.first_option is not None:
+                    label += f" (second choice after {spec['options'][job.first_option]})"
+                elif spec.get("rule") == "rank_two":
+                    label += " (first choice)"
+                elif job.subquestion:
+                    label += f" ({job.subquestion})"
+                print(f"\n{label}")
                 for message in chat:
                     print(f"[{message['role']}] {message['content']}")
         return
