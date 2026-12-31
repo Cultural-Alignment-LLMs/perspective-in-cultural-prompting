@@ -55,16 +55,20 @@ The descriptive cultural map from Tao et al. (2024) uses **all ten measures**. T
 - **Y002 (post-materialist index)** combines the mean probability of each first goal with the mean conditional probability of each remaining goal. The 12 ordered pairs give an expected score from 1 to 3.
 - **Y003 (autonomy index)** adds the Yes probabilities for “independence” and “determination and perseverance”, then subtracts those for “obedience” and “religious faith”. The score ranges from −2 to 2. Separate Yes/No prompts do not reproduce the human checklist's limit of five selections.
 
-### Run the full experiment
+### Preview the prompts locally
 
-From the repository root, preview the prompts without loading model weights or writing CSV files.
+Run either command from the repository root. The preview needs no GPU, downloads no model weights and writes no CSV files.
 
 ```bash
 python3 EXPERIMENT/experiment.py --model qwen --dry-run
 python3 EXPERIMENT/experiment.py --model llama --dry-run
 ```
 
-See the [Colab instructions and index calculations](EXPERIMENT/README.md) and the [question wording](EXPERIMENT/questions.json). Each model writes two files under `EXPERIMENT/results/qwen/` or `EXPERIMENT/results/llama/` when run from the repository.
+The first line reports **1,938 planned prompts** per model. The preview shows the first option order under the neutral condition. Add `--single-only` to preview just the eight single-choice questions (1,224 prompts per model).
+
+### Collect responses on Colab
+
+Follow the [Colab instructions](EXPERIMENT/README.md#run-on-colab) to run each model with the [survey questions](EXPERIMENT/questions.json). With the repository layout intact, the script saves the two CSV files for each model in `EXPERIMENT/results/qwen/` or `EXPERIMENT/results/llama/`.
 
 | Output per model | Contents |
 |---|---|
