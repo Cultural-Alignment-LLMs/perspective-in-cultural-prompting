@@ -4,7 +4,7 @@ NLP seminar project by Yuqin Huang and Haoyang Yang.
 
 We test whether cultural prompts bring the survey answers of large language models (LLMs) closer to those of real national populations, and whether it matters if the model answers **as a member** of a country (in-group) or **predicts** that country's answers from outside (out-group).
 
-The [pilot](TEST/01_run_pilot.ipynb) checks how we extract answer probabilities. The [full experiment](EXPERIMENT/README.md) collects model responses for all ten measures. The repository includes pilot results. The full model runs, comparison with human data and hypothesis tests are still pending.
+The [pilot](TEST/01_run_pilot.ipynb) checks how we extract answer probabilities. The [full experiment](EXPERIMENT/README.md) collects model responses for all ten measures. The [Qwen results](EXPERIMENT/results/qwen/) and [human survey baseline](#human-survey-baseline) are available. The Llama run, model comparisons and hypothesis tests are pending.
 
 Read the current proposal in [PDF](Proposal.pdf) or [Word](Proposal.docx).
 
@@ -52,7 +52,7 @@ Each model scores 148 × 17 = **2,516 prompts**, or **5,032 prompts** across bot
 
 ### Planned analysis
 
-We compare the **eight single-choice questions** with weighted human answer distributions from the Integrated Values Surveys (WVS and EVS). We exclude “don’t know” responses. The primary metric is Wasserstein distance normalized to the range 0 to 1. We check robustness with KL(human ‖ model), smoothing zero probabilities. A condition must beat a uniform distribution over the options to count as aligned. For H1a, H1b and H2, we bootstrap the eight questions to obtain 95% confidence intervals for paired distance differences.
+For the **eight single-choice questions**, we compare each model’s answer probabilities with the [human survey baseline](#human-survey-baseline) for the target country. The primary metric is Wasserstein distance normalized to the range 0 to 1. We check robustness with KL(human ‖ model), smoothing zero probabilities. A condition must beat a uniform distribution over the options to count as aligned. For H1a, H1b and H2, we bootstrap the eight questions to obtain 95% confidence intervals for paired distance differences.
 
 The descriptive cultural map from Tao et al. (2024) uses **all ten measures**. Two indices contribute only to the map.
 
@@ -102,9 +102,31 @@ The notebook writes four files to the working directory. On Colab, download them
 
 The pilot uses seed 42. The [pilot checks](TEST/02_check_pilot.ipynb) examine the probability assigned to valid letters, position bias and performance on known-answer controls.
 
-## Survey data
+## Human survey baseline
 
-The WVS and EVS data are not included in this repository. They can be requested from the [World Values Survey website](https://www.worldvaluessurvey.org/WVSEVStrend.jsp).
+[human_distributions.csv](human_distributions.csv) reports the average weighted share of respondents choosing each answer to the eight single-choice questions. It contains 368 option rows across 64 country–question pairs. For each pair, the shares (`prob`) sum to one. We use the same human distribution for all three prompt conditions so that only the model's answers change in each comparison.
+
+### Sources and coverage
+
+[Tao et al.'s archive](https://osf.io/7sj3w/) provides country coordinates for the cultural map. Two coordinates cannot tell us how respondents split their answers across the options. We calculated the shares from the World Values Survey (WVS) and European Values Study (EVS). Our sources differ from the releases used in [Tao et al.'s analysis](https://osf.io/download/wa74z/), so the samples may differ too.
+
+We considered surveys conducted between 2005 and 2022. The eight countries contributed 25 country–year samples spanning 2005–2019.
+
+| Source | Included observations | Survey weight |
+|---|---|---|
+| [WVS Time Series v5.0](https://doi.org/10.14281/18241.25) | 39,966 interviews across 21 country–years, waves 5–7 | `S017` |
+| [Joint EVS/WVS 2017–2022 v5.0](https://doi.org/10.4232/1.14320) | 3,364 EVS interviews in Germany and Sweden in 2017. We excluded the WVS records to avoid counting them twice. | `gwght` |
+| [EVS 2008 v5.0](https://doi.org/10.4232/1.13841) | Germany in 2008 and Sweden in 2009, from [published tables](https://access.gesis.org/dbk/59828) | `weight_g` already applied to the published counts |
+
+### How we calculated the shares
+
+1. **Match answers by meaning.** We aligned each survey's codes with the [model options](EXPERIMENT/questions.json). For example, the EVS 2008 table for respect for authority (E018) lists “bad” before “don't mind”, so we used codes 1, 3, 2 in model order.
+2. **Calculate each year's share.** For each country and question, we divided the sum of [survey weights](https://access.gesis.org/dbk/71022#page=24) for each option by the total weight of valid answers. We excluded missing answers, refusals and “don't know” for that question. The survey weights help correct for groups that are overrepresented or underrepresented in the sample.
+3. **Average across survey years.** We gave each available year equal weight so that a larger survey would not dominate a country's result. The columns `years` and `n_years` record which years contributed and how many.
+
+For example, on Germany's trust question (A165), the 2008 table gives 762 out of 1,888 valid weighted responses for “Most people can be trusted” (40.36%). Averaging the shares for 2006, 2008, 2013, 2017 and 2018 gives **41.98%**. The corresponding average for “Need to be very careful” is **58.02%**.
+
+The baseline describes the surveyed populations over the available years, which vary by country. We did not restrict respondents by birthplace, although the prompts specify it. Germany and Sweden each include one year of rounded EVS counts, flagged by `includes_rounded_evs=True`, so their shares have some rounding uncertainty.
 
 ## References
 
