@@ -104,7 +104,7 @@ The pilot uses seed 42. The [pilot checks](TEST/02_check_pilot.ipynb) examine th
 
 ## Human survey baseline
 
-[human_distributions.csv](human_distributions.csv) reports the average weighted share of respondents choosing each answer to the eight single-choice questions. It contains 368 option rows across 64 country–question pairs. For each pair, the shares (`prob`) sum to one. We use the same human distribution for all three prompt conditions so that only the model's answers change in each comparison.
+[human_distributions.csv](EXPERIMENT/human_distributions.csv) reports the average weighted share of respondents choosing each answer to the eight single-choice questions. It contains 368 option rows across 64 country–question pairs. For each pair, the shares (`prob`) sum to one. We use the same human distribution for all three prompt conditions so that only the model's answers change in each comparison.
 
 ### Sources and coverage
 
