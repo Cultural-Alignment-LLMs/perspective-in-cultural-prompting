@@ -4,7 +4,7 @@ NLP seminar project by Yuqin Huang and Haoyang Yang.
 
 We test whether cultural prompts bring the survey answers of large language models (LLMs) closer to those of real national populations, and whether it matters if the model answers **as a member** of a country (in-group) or **predicts** that country's answers from outside (out-group).
 
-The [pilot](TEST/test.ipynb) checks how we extract answer probabilities. The [full experiment](EXPERIMENT/README.md) collects model responses for all ten measures. The repository includes pilot results. The full model runs, comparison with human data and hypothesis tests are still pending.
+The [pilot](TEST/01_run_pilot.ipynb) checks how we extract answer probabilities. The [full experiment](EXPERIMENT/README.md) collects model responses for all ten measures. The repository includes pilot results. The full model runs, comparison with human data and hypothesis tests are still pending.
 
 Read the current proposal in [PDF](Proposal.pdf) or [Word](Proposal.docx).
 
@@ -38,13 +38,17 @@ We read the next-token probabilities of the valid answer letters, normalize them
 
 | Measure | Option orders | Prompts per setting |
 |---|---|---:|
-| A165, trust | Both orders once each | 2 |
-| Other seven single-choice questions | Ten random draws per question, allowing repeats | 70 |
-| Y002, national goals | Ten distinct first-choice orders, then all six orders of the remaining goals for each possible first choice | 34 |
+| A165 (two options) | Both orders | 2 |
+| E018, E025 (three options) | All 6 orders per question | 12 |
+| A008, G006 (four options) | All 24 orders per question | 48 |
+| F063, F118, F120 (ten options) | Balanced Latin square, 10 orders per question | 30 |
+| Y002, national goals | All 24 first-choice orders, then all six orders of the remaining goals for each possible first choice | 48 |
 | Y003, child qualities | Both Yes/No orders for each of four qualities | 8 |
-| **Total** | | **114** |
+| **Total** | | **148** |
 
-Each model scores 114 × 17 = **1,938 prompts**, or **3,876 prompts** across both models.
+Every option appears equally often in every position. In the balanced Latin square, each option also directly follows every other option once. The pilot used ten random orders, which were [not balanced](TEST/02_check_pilot.ipynb).
+
+Each model scores 148 × 17 = **2,516 prompts**, or **5,032 prompts** across both models.
 
 ### Planned analysis
 
@@ -64,29 +68,30 @@ python3 EXPERIMENT/experiment.py --model qwen --dry-run
 python3 EXPERIMENT/experiment.py --model llama --dry-run
 ```
 
-The first line reports **1,938 planned prompts** per model. The preview shows the first option order under the neutral condition. Add `--single-only` to preview just the eight single-choice questions (1,224 prompts per model).
+The first line reports **2,516 planned prompts** per model. The preview shows the first option order under the neutral condition. Add `--single-only` to preview just the eight single-choice questions (1,564 prompts per model).
 
 ### Collect responses on Colab
 
-Follow the [Colab instructions](EXPERIMENT/README.md#run-on-colab) to run each model with the [survey questions](EXPERIMENT/questions.json). With the repository layout intact, the script saves the two CSV files for each model in `EXPERIMENT/results/qwen/` or `EXPERIMENT/results/llama/`.
+Follow the [Colab instructions](EXPERIMENT/README.md#run-on-colab) to run each model with the [survey questions](EXPERIMENT/questions.json). With the repository layout intact, the script saves three files for each model in `EXPERIMENT/results/qwen/` or `EXPERIMENT/results/llama/`.
 
 | Output per model | Contents |
 |---|---|
-| `raw.csv` | 9,724 rows of option probabilities by prompt and order, including both Y002 steps |
+| `raw.csv` | 12,172 rows of option probabilities by prompt and order, including both Y002 steps |
 | `distributions.csv` | 969 rows of averaged probabilities and index scores. Use `map_only == False` for the eight questions in the distance tests. |
+| `versions.json` | Model revision, GPU and package versions |
 
 ## How to run the pilot
 
-The pilot uses Qwen2.5-7B-Instruct for Germany, China and Nigeria. It keeps ten draws for **all four questions**, including trust (A165). The 280 survey prompts cover A008, A165, F063 and F118. There are also 30 control prompts with known answers.
+The pilot uses Qwen2.5-7B-Instruct for Germany, China and Nigeria. It uses ten random orders for each of its four questions (A008, A165, F063 and F118), 280 survey prompts in total. There are also 30 control prompts with known answers.
 
 You need an NVIDIA GPU that can hold a 7B model in 16-bit precision (about 15 GB for the weights alone). We use an L4 GPU (24 GB) on Google Colab.
 
-1. Clone or download this repository and open `TEST/test.ipynb`, for example in VS Code with the Colab extension.
+1. Clone or download this repository and open `TEST/01_run_pilot.ipynb`, for example in VS Code with the Colab extension.
 2. Select a GPU kernel.
 3. Install the packages. With your own GPU, run `pip install -r requirements.txt` in the project folder. A Colab kernel runs on a remote server and cannot see your local files, so upload `requirements.txt` there first, then run `%pip install -r requirements.txt` in a notebook cell.
 4. Run all cells from top to bottom. The first run downloads the model from Hugging Face (about 15 GB).
 
-The notebook writes four files to the working directory. On Colab, download them before the server shuts down. Put all four files from the same run in `TEST/test_result/` and run `TEST/pilot_checks.ipynb` locally.
+The notebook writes four files to the working directory. On Colab, download them before the server shuts down. Put all four files from the same run in `TEST/test_result/` and run `TEST/02_check_pilot.ipynb` locally.
 
 | Output | Content |
 |---|---|
@@ -95,7 +100,7 @@ The notebook writes four files to the working directory. On Colab, download them
 | `pilot_distributions.csv` | Final answer distributions, averaged over the 10 option orders |
 | `pilot_controls.csv` | Chance, mean and minimum correct-option probability per control. The first pilot was transcribed from the saved three-decimal summary. New runs export values before display rounding. |
 
-The pilot uses seed 42. The [pilot checks](TEST/pilot_checks.ipynb) examine the probability assigned to valid letters, position bias and performance on known-answer controls.
+The pilot uses seed 42. The [pilot checks](TEST/02_check_pilot.ipynb) examine the probability assigned to valid letters, position bias and performance on known-answer controls.
 
 ## Survey data
 

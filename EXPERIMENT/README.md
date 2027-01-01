@@ -35,11 +35,12 @@ login()
 !python experiment.py --model llama
 ```
 
-Download both CSVs for each model before Colab disconnects. By default they are in
+Download all three files for each model before Colab disconnects. By default they are in
 `results/qwen/` and `results/llama/` next to the script. Supply
 `--output-dir /content/drive/MyDrive/survey/run2` to use a new directory on a mounted
 Drive. Existing final CSVs are protected. Files ending in `.part` are unfinished
-and a retry starts from scratch. Reduce `--batch-size 16` to `--batch-size 4` if needed.
+and a retry starts from scratch. At the end, the script prints the lowest probability
+of the valid letters and warns if it is below 90%. Reduce `--batch-size 16` to `--batch-size 4` if needed.
 
 ## Design
 
@@ -58,16 +59,22 @@ All ten measures contribute to the cultural map. Filter by `map_only == False`
 before any distance test. This script does not run distance tests or plot maps.
 
 Question text and choices are adapted from [Tao et al. (2024)](https://osf.io/7sj3w/).
-The first four questions keep the pilot wording. For A165 and each Y003 quality,
-score both possible orders once each. The other seven single-choice questions
-use ten random draws each, which can include repeats. The pilot still scores
-ten orders for A165. The formal script advances the seeded generator past
-those draws to preserve later shuffles, but scores only the two possible orders.
-Keep the question order in the JSON file fixed for reproducibility (seed 42).
+The first four questions keep the pilot wording.
+
+Every option appears equally often in every position:
+
+- **Two to four options:** we use every possible order once (2, 6 or 24 orders).
+- **Ten options:** we use a balanced Latin square with ten orders. Each option appears
+  once in every position and directly follows every other option once. The seed (42)
+  decides which option takes which place in the square.
+
+The pilot used ten random orders per question, which were not balanced (see
+[Check 2](../TEST/02_check_pilot.ipynb)). Keep the question order in the JSON file
+fixed for reproducibility.
 
 All countries, conditions and models use the same orders for each question.
 The model scores answer letters with its native chat template and a fixed date
-for date-aware templates. Only option order is randomised. Model answers are
+for date-aware templates. Only the option order varies. Model answers are
 never sampled.
 
 Each model covers 17 settings (one neutral, eight in-group, eight out-group).
@@ -76,25 +83,27 @@ A batch can score multiple prompts in one pass.
 | Measure | Prompts per setting | Prompts per model |
 |---|---:|---:|
 | A165, trust | 2 | 34 |
-| Other seven single-choice questions | 7 × 10 = 70 | 1,190 |
-| Y002, first choice | 10 | 170 |
+| E018 and E025, three options | 2 × 6 = 12 | 204 |
+| A008 and G006, four options | 2 × 24 = 48 | 816 |
+| F063, F118 and F120, ten options | 3 × 10 = 30 | 510 |
+| Y002, first choice | 24 | 408 |
 | Y002, second choice | 4 × 6 = 24 | 408 |
 | Y003, child qualities | 4 × 2 = 8 | 136 |
-| **Total** | **114** | **1,938** |
+| **Total** | **148** | **2,516** |
 
-The complete experiment covers 3,876 prompts across two models. Each model
-produces 9,724 raw rows and 969 summary rows, excluding the headers.
-Use `--single-only` for the eight single-choice questions (1,224 prompts per
+The complete experiment covers 5,032 prompts across two models. Each model
+produces 12,172 raw rows and 969 summary rows, excluding the headers.
+Use `--single-only` for the eight single-choice questions (1,564 prompts per
 model). Choose a separate output directory for each run.
 
 ### Y002 · Post-materialist index
 
-1. Sample ten distinct orders from the 24 permutations of the four goals.
-   Average each goal's first-choice probability over those ten orders.
+1. Show the four goals in all 24 orders.
+   Average each goal's first-choice probability over those orders.
 2. For each possible first goal, use `follow_up_context` to recall the question
    without a list. Insert the chosen goal's text as the assistant reply. Ask for
    the second goal using all six permutations of the remaining three goals,
-   labelled A, B and C. Average each conditional probability over the six orders.
+   labeled A, B and C. Average each conditional probability over the six orders.
 3. For each of the 12 ordered pairs, multiply the mean probability of choosing
    the first goal by the mean conditional probability of choosing the second.
    Sum the pair probabilities by score. The two stages use independent order
@@ -131,8 +140,7 @@ Both files use `model`, `country` (`-` for neutral), `condition`, `question`,
 The pilot uses `item` for the column called `question` in the formal experiment.
 
 **raw.csv** contains one row per valid letter. The zero-based `order_id` runs
-from 0 to 1 for binary prompts, 0 to 5 for each Y002 follow-up branch and 0 to 9
-otherwise. It starts over for each Y003 quality and each Y002 first goal.
+from 0 to 1 for two options, 0 to 5 for three, 0 to 23 for four and 0 to 9 for ten. It starts over for each Y003 quality and each Y002 first goal.
 `position` gives the displayed letter and `option` the original zero-based
 option ID. `k` counts valid letters. `prob_raw` is the next-token probability
 over the full vocabulary. `letter_mass` sums those probabilities over valid
@@ -141,6 +149,8 @@ identifies the assumed first goal and `prob` is conditional on that goal.
 `joint_prob` multiplies its mean first-choice probability by this row's
 conditional probability. Average `joint_prob` over the six orders of each
 pair before summing by `index_score`.
+
+**versions.json** records the model revision, number format, GPU and package versions.
 
 **distributions.csv** reports `mean_prob` for each setting using the order
 counts above.

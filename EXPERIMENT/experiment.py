@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 import math
+import platform
 import random
 from collections import defaultdict
 from dataclasses import dataclass
@@ -24,9 +25,9 @@ IDENTITY = {
                  "would answer the following survey question.",
 }
 SEED = 42
-N_RANDOM_ORDERS = 10
-BINARY_ORDERS = ((0, 1), (1, 0))
+MAX_ALL_ORDERS = 24  # use every order up to this number (4 options)
 LETTERS = "ABCDEFGHIJ"
+MIN_LETTER_MASS = 0.9  # warn if the letters receive less probability than this
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,19 @@ class Prompt:
     subquestion: str = ""            # Y003 quality code
 
 
+def make_orders(k, rng):
+    """Return option orders in which every option appears equally often in every position."""
+    if math.factorial(k) <= MAX_ALL_ORDERS:
+        return list(permutations(range(k)))
+    # Balanced Latin square (Williams design) with k orders: each option appears once in
+    # every position and directly follows every other option once. Needs an even k.
+    if k % 2:
+        raise ValueError("The balanced Latin square needs an even number of options.")
+    numbers = rng.sample(range(k), k)  # random numbering of the options
+    first = [0] + [(i + 1) // 2 if i % 2 else k - i // 2 for i in range(1, k)]
+    return [tuple(numbers[(x + shift) % k] for x in first) for shift in range(k)]
+
+
 def make_prompts(questions):
     """Build each question's order schedule once and reuse it across settings."""
     rng = random.Random(SEED)
@@ -50,19 +64,16 @@ def make_prompts(questions):
             if k != 4 or len(spec["post_materialist"]) != k:
                 raise ValueError("Y002 needs four goals and their four classifications.")
             # The first and second decisions have separate order schedules.
-            first_orders = rng.sample(list(permutations(range(k))), N_RANDOM_ORDERS)
-            blocks = [(None, "", first_orders)]
+            blocks = [(None, "", make_orders(k, rng))]
             for first in range(k):
                 remaining = [opt for opt in range(k) if opt != first]
                 blocks.append((first, "", list(permutations(remaining))))
         elif rule == "autonomy":
             if spec["options"] != ["Yes", "No"] or len(spec["qualities"]) != 4:
                 raise ValueError("Y003 needs four binary questions with Yes first.")
-            blocks = [(None, code, BINARY_ORDERS) for code in spec["qualities"]]
+            blocks = [(None, code, make_orders(k, rng)) for code in spec["qualities"]]
         elif rule == "single" and 2 <= k <= len(LETTERS):
-            # Advance the pilot RNG even for A165 so later questions keep their orders.
-            draws = [tuple(rng.sample(range(k), k)) for _ in range(N_RANDOM_ORDERS)]
-            blocks = [(None, "", BINARY_ORDERS if k == 2 else draws)]
+            blocks = [(None, "", make_orders(k, rng))]
         else:
             raise ValueError(f"{question}: unsupported response specification")
         for condition in IDENTITY:
@@ -76,6 +87,7 @@ def make_prompts(questions):
 def load_scorer(model_id):
     """Load a single GPU model. The prompt preview does not need these packages."""
     import torch
+    import transformers
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     if not torch.cuda.is_available():
@@ -93,7 +105,12 @@ def load_scorer(model_id):
     model = AutoModelForCausalLM.from_pretrained(
         model_id, dtype=dtype, device_map={"": "cuda:0"}
     ).eval()
-    print(model_id, getattr(model.config, "_commit_hash", None), dtype, flush=True)
+    versions = dict(
+        model=model_id, revision=getattr(model.config, "_commit_hash", None), dtype=str(dtype),
+        python=platform.python_version(), torch=torch.__version__,
+        transformers=transformers.__version__, gpu=torch.cuda.get_device_name(0),
+    )
+    print(versions, flush=True)
     # Match the pilot's float32 output projection, on the last real token only.
     head = model.lm_head.weight.float()
 
@@ -114,7 +131,7 @@ def load_scorer(model_id):
         # Raw probabilities use the entire vocabulary, before restricting to letters.
         return (h @ head.T).softmax(dim=-1)[:, letter_ids].cpu().tolist()
 
-    return score
+    return score, versions
 
 
 def question_turn(text, options, mapping):
@@ -159,7 +176,7 @@ def collect(jobs, questions, score, model_id, batch_size):
             key = (job.question, job.condition, job.country)
             first = job.first_option
             if first is not None:
-                # All ten first-choice prompts precede the conditional blocks.
+                # All first-choice prompts precede the conditional blocks.
                 first_mean = fmean(first_probs[key, first])
             for ch, opt in mapping.items():
                 prob = raw[ch] / mass
@@ -184,8 +201,8 @@ def collect(jobs, questions, score, model_id, batch_size):
     print()
 
 
-def summarise(rows, questions):
-    """One model, country, condition and question, across all shuffles."""
+def summarize(rows, questions):
+    """One model, country, condition and question, across all option orders."""
     base = {k: rows[0][k] for k in ("model", "country", "condition", "question", "map_only")}
     spec = questions[base["question"]]
     rule = spec.get("rule", "single")
@@ -221,11 +238,12 @@ def summarise(rows, questions):
 
 
 def save_results(rows, questions, directory):
-    """Keep incomplete CSVs separate from finished runs."""
+    """Save both CSVs and return the lowest letter_mass. Unfinished files end in .part."""
     directory.mkdir(parents=True, exist_ok=True)
     raw_path = directory / "raw.csv.part"
     dist_path = directory / "distributions.csv.part"
     groups = defaultdict(list)
+    lowest = 1.0
     with raw_path.open("w", newline="", encoding="utf-8") as file:
         writer = None
         for row in rows:
@@ -233,6 +251,7 @@ def save_results(rows, questions, directory):
                 writer = csv.DictWriter(file, fieldnames=list(row))
                 writer.writeheader()
             writer.writerow(row)
+            lowest = min(lowest, row["letter_mass"])
             groups[row["model"], row["country"], row["condition"], row["question"]].append(row)
 
     fields = ["model", "country", "condition", "question", "option", "answer",
@@ -241,9 +260,10 @@ def save_results(rows, questions, directory):
         writer = csv.DictWriter(file, fieldnames=fields)
         writer.writeheader()
         for group in groups.values():
-            writer.writerows(summarise(group, questions))
+            writer.writerows(summarize(group, questions))
     raw_path.replace(directory / "raw.csv")
     dist_path.replace(directory / "distributions.csv")
+    return lowest
 
 
 def main():
@@ -288,10 +308,15 @@ def main():
     directory = args.output_dir / args.model
     if any((directory / name).exists() for name in ("raw.csv", "distributions.csv")):
         parser.error(f"Existing results in {directory}. Use --output-dir for a new run.")
-    score = load_scorer(model_id)
+    score, versions = load_scorer(model_id)
     rows = collect(jobs, questions, score, model_id, args.batch_size)
-    save_results(rows, questions, directory)
-    print(f"Saved raw.csv and distributions.csv in {directory}")
+    lowest = save_results(rows, questions, directory)
+    (directory / "versions.json").write_text(json.dumps(versions, indent=2) + "\n", encoding="utf-8")
+    print(f"Saved raw.csv, distributions.csv and versions.json in {directory}")
+    print(f"Lowest probability of the valid letters: {lowest:.2%}")
+    if lowest < MIN_LETTER_MASS:
+        print("WARNING: for some prompts the model did not want to answer with a letter. "
+              "Check letter_mass in raw.csv before using the results.")
 
 
 if __name__ == "__main__":

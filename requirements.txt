@@ -5,7 +5,7 @@
 
 # --- Running the language models ---
 torch
-transformers
+transformers>=4.56,<5
 accelerate
 
 # --- Data processing and statistics ---
