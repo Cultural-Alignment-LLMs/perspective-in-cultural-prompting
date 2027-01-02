@@ -4,6 +4,8 @@ Yuqin Huang and Haoyang Yang · NLP seminar term paper · Working outline
 
 [Research proposal](../Proposal.pdf) · [Analysis and figures](../EXPERIMENT/analysis.ipynb) · [Survey sources](../README.md#human-survey-baseline)
 
+[Detailed research notes](Research_Notes.md) include the estimates, country comparisons, sensitivity checks and discussion points behind this outline.
+
 ## Draft abstract
 
 When asking language models about cultural values, should we ask them to answer as a local resident or predict how a resident would answer? We compare these two perspectives with a neutral prompt for Qwen2.5 and Llama 3.1 across eight countries. On a ten-measure cultural map, both cultural prompts reduce the average distance to survey populations. Across eight single-choice questions, predicting a resident’s answers yields the lowest mean Wasserstein distance for both models. Only for Llama does the interval for the direct comparison between perspectives exclude zero. The statistical evidence changes when we use KL divergence or omit a question affected by answer position. The results suggest that perspective can matter, while leaving its effect uncertain across topics and metrics.
@@ -46,9 +48,13 @@ Connect the cultural map and identity prompts in Tao et al. (2024) to the questi
 
 Both prompts improve on neutral on average. Only out-group has an interval entirely below zero for both models. It beats uniform guessing in six of eight countries for each model. Germany illustrates why the two comparisons matter. Both prompts improve on neutral there, yet uniform guessing is closer to the survey distribution for both models.
 
-### 4.3 RQ2. Which perspective is closer?
+### 4.3 RQ2. Does out-group prompting also outperform in-group prompting?
 
-**Figure 3 · Notebook §3.** Test the difference directly. The largest out-group advantage for both models occurs on F118 (homosexuality). On abortion, the models favor different perspectives. The average difference favors out-group for both models, but only Llama’s interval excludes zero.
+Out-group prompting improved on neutral in both models under the primary metric. Does that advantage hold when we compare the two perspectives directly? We use the original two-sided H2 and subtract the out-group distance to human responses from the in-group distance. Positive differences favor out-group.
+
+**Direct comparison.** Across the eight questions, out-group prompting reduced mean Wasserstein distance relative to in-group prompting by 0.0373 for Llama (95% CI [0.0023, 0.0798]) and 0.0250 for Qwen (95% CI [−0.0097, 0.0776]). Only Llama’s interval excluded zero.
+
+**Figure 3 · Notebook §3.** Where is the advantage largest? For both models, the largest gap favors out-group on F118 (homosexuality). On the importance of God, both favor in-group. On abortion, the models favor different perspectives.
 
 ### 4.4 How sensitive are the findings?
 
@@ -66,7 +72,9 @@ All six KL intervals include zero in the main analysis. Several Wasserstein inte
 
 ## 5. Discussion and limitations
 
-Return to the initial intuition. Predicting how another person would respond may draw on generalizations that reflect some population-level tendencies. A generalization can also exaggerate a majority view and obscure variation within a country. The experiment measures agreement with survey distributions. It cannot establish whether the models used stereotypes or how accurately they represent individuals.
+Why might predicting a resident’s response yield a closer match to a population survey than answering as a resident? We initially expected an advantage for in-group prompting. Both models showed the opposite average pattern, but the evidence for Llama’s advantage weakened when we omitted the trust question. The difference in statistical significance across models alone cannot establish that perspective affects the two models differently.
+
+Predicting how another person would respond may draw on generalizations that reflect some population-level tendencies. A generalization can also exaggerate a majority view and obscure variation within a country. The experiment measures agreement with survey distributions. It cannot establish whether the models used stereotypes or how accurately they represent individuals.
 
 Discuss the small set of questions, two models, uneven survey years, the birthplace assumption in the prompts and the different human and model formats for Y003. The bootstrap captures variation across questions only. Leave systematic question omission and response diversity for future work.
 
