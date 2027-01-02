@@ -4,7 +4,7 @@ NLP seminar project by Yuqin Huang and Haoyang Yang.
 
 We test whether cultural prompts bring the survey answers of large language models (LLMs) closer to those of real national populations, and whether it matters if the model answers **as a member** of a country (in-group) or **predicts** that country's answers from outside (out-group).
 
-The [pilot](TEST/01_run_pilot.ipynb) checks how we extract answer probabilities. The [full experiment](EXPERIMENT/README.md) collects model responses for all ten measures. The [Qwen results](EXPERIMENT/results/qwen/) and [human survey baseline](#human-survey-baseline) are available. The Llama run, model comparisons and hypothesis tests are pending.
+The [pilot](TEST/01_run_pilot.ipynb) checks how we extract answer probabilities. The [full experiment](EXPERIMENT/README.md) collects model responses for all ten measures. The [Qwen results](EXPERIMENT/results/qwen/), [Llama results](EXPERIMENT/results/llama/) and [human survey baseline](#human-survey-baseline) are available. The [analysis](EXPERIMENT/analysis.ipynb) compares both models with the survey data and tests the hypotheses.
 
 Read the current proposal in [PDF](Proposal.pdf) or [Word](Proposal.docx).
 
