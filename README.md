@@ -110,7 +110,7 @@ The pilot uses seed 42. The [pilot checks](TEST/02_check_pilot.ipynb) examine th
 
 [Tao et al.'s archive](https://osf.io/7sj3w/) provides country coordinates for the cultural map. Two coordinates cannot tell us how respondents split their answers across the options. We calculated the shares from the World Values Survey (WVS) and European Values Study (EVS). Our sources differ from the releases used in [Tao et al.'s analysis](https://osf.io/download/wa74z/), so the samples may differ too.
 
-We considered surveys conducted between 2005 and 2022. The eight countries contributed 25 country–year samples spanning 2005–2019.
+We considered surveys conducted between 2005 and 2022. The eight countries contributed 25 country–year samples spanning 2005–2019. For Germany and Sweden, we combine WVS and EVS, the two surveys behind the Integrated Values Surveys used by Tao et al. Without EVS, the latest data for Sweden would be from 2011. EVS does not cover the other six countries.
 
 | Source | Included observations | Survey weight |
 |---|---|---|
@@ -126,7 +126,7 @@ We considered surveys conducted between 2005 and 2022. The eight countries contr
 
 For example, on Germany's trust question (A165), the 2008 table gives 762 out of 1,888 valid weighted responses for “Most people can be trusted” (40.36%). Averaging the shares for 2006, 2008, 2013, 2017 and 2018 gives **41.98%**. The corresponding average for “Need to be very careful” is **58.02%**.
 
-The baseline describes the surveyed populations over the available years, which vary by country. We did not restrict respondents by birthplace, although the prompts specify it. Germany and Sweden each include one year of rounded EVS counts, flagged by `includes_rounded_evs=True`, so their shares have some rounding uncertainty.
+The baseline describes the surveyed populations over the available years, which vary by country. The latest year ranges from 2012 for India to 2019 for Japan. We did not restrict respondents by birthplace, although the prompts specify it. Germany and Sweden each include one year of rounded EVS counts, flagged by `includes_rounded_evs=True`, so their shares have some rounding uncertainty.
 
 ### Reproduce the survey baseline
 
