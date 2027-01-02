@@ -1,0 +1,79 @@
+# Does Perspective Matter? In-Group vs. Out-Group Cultural Prompting of LLMs
+
+Yuqin Huang and Haoyang Yang · NLP seminar term paper · Working outline
+
+[Research proposal](../Proposal.pdf) · [Analysis and figures](../EXPERIMENT/analysis.ipynb) · [Survey sources](../README.md#human-survey-baseline)
+
+## Draft abstract
+
+When asking language models about cultural values, should we ask them to answer as a local resident or predict how a resident would answer? We compare these two perspectives with a neutral prompt for Qwen2.5 and Llama 3.1 across eight countries. On a ten-measure cultural map, both cultural prompts reduce the average distance to survey populations. Across eight single-choice questions, predicting a resident’s answers yields the lowest mean Wasserstein distance for both models. Only for Llama does the interval for the direct comparison between perspectives exclude zero. The statistical evidence changes when we use KL divergence or omit a question affected by answer position. The results suggest that perspective can matter, while leaving its effect uncertain across topics and metrics.
+
+## 1. Introduction
+
+Open with one survey question and two instructions. Asking a model to answer as an average person in Germany and asking it to predict that person’s answer refer to the same population. The instructions give the model different tasks. Our outcome is how closely the model’s answer probabilities match the population’s response shares.
+
+- **RQ1. Does cultural prompting help?** Compare each cultural prompt with neutral. H1a predicts a smaller distance for in-group and H1b predicts a smaller distance for out-group.
+- **RQ2. Does perspective matter?** Compare in-group directly with out-group. H2 allows a difference in either direction.
+
+We initially thought adopting a local identity might reduce reliance on stereotypes. Present this intuition separately from the two-sided H2 specified in the proposal.
+
+## 2. Related work
+
+Connect the cultural map and identity prompts in Tao et al. (2024) to the question of what a survey response from a language model measures. Use Dominguez-Olmedo et al. (2024) to introduce answer-order effects. Explain why this study varies the perspective instruction while holding the questions and option orders fixed. The [project references](../README.md#references) give the starting sources.
+
+## 3. Data and methods
+
+- **Design.** Qwen2.5-7B-Instruct and Llama-3.1-8B-Instruct each answer under 17 settings. Each model has one neutral setting shared across countries and two country-specific settings for each of Germany, Sweden, the USA, Japan, China, Brazil, India and Nigeria.
+- **Model responses.** Normalize next-token probabilities over valid answer letters, map them back to their answer meanings and average across the same option orders in all conditions. Report the [prompt wording and counterbalancing scheme](../README.md#full-experiment).
+- **Cultural map.** Use the eight expected answer scores plus the post-materialist and autonomy indices (Y002 and Y003). Explain how we recovered Tao et al.’s coordinate conversion from published score–coordinate pairs and checked it on 320 further pairs. Compare model points with the published human coordinates using Euclidean distance for description only.
+- **Survey distributions.** For the eight single-choice questions, compute weighted valid-answer shares within each country and year, then average the available years equally. Document the [WVS and EVS releases](../README.md#sources-and-coverage), including the rounded early EVS counts for Germany and Sweden. The [reproduction script](../EXPERIMENT/build_human_distributions.py) checks all 368 option rows.
+- **Inference.** For each model, country and question, measure each prompt’s distance to the same human distribution. Use normalized Wasserstein distance as the primary metric and KL(human ‖ model) as a robustness check. Compare with uniform guessing separately. Average paired differences across countries, then resample the eight questions with replacement 20,000 times, preserving all pairings. Report 95% percentile intervals.
+
+## 4. Results
+
+### 4.1 Where do the models fall on the cultural map?
+
+**Figure 1 · Notebook §1.** Start with the map. Shorter lines indicate that prompted answers fall closer to the target population. In neutral, in-group and out-group order, mean map distances are 1.819, 0.947 and 0.889 for Qwen and 1.955, 1.139 and 0.898 for Llama. The USA is an exception where neutral is closest for both. Do these patterns also hold when we compare the full answer distributions?
+
+### 4.2 RQ1. Does either prompt improve on neutral?
+
+**Figure 2 · Notebook §2.** Compare countries first, then report the means below. Lower values indicate closer agreement with survey respondents.
+
+| Mean normalized Wasserstein distance | Neutral | In-group | Out-group | Uniform |
+|---|---:|---:|---:|---:|
+| Qwen | 0.2874 | 0.2241 | 0.1991 | 0.2351 |
+| Llama | 0.2850 | 0.2249 | 0.1876 | 0.2351 |
+
+Both prompts improve on neutral on average. Only out-group has an interval entirely below zero for both models. It beats uniform guessing in six of eight countries for each model. Germany illustrates why the two comparisons matter. Both prompts improve on neutral there, yet uniform guessing is closer to the survey distribution for both models.
+
+### 4.3 RQ2. Which perspective is closer?
+
+**Figure 3 · Notebook §3.** Test the difference directly. The largest out-group advantage for both models occurs on F118 (homosexuality). On abortion, the models favor different perspectives. The average difference favors out-group for both models, but only Llama’s interval excludes zero.
+
+### 4.4 How sensitive are the findings?
+
+**Figure 4 · Notebook §4.** Show both metrics side by side. Each term below denotes a distance to the human distribution. Negative values favor the first prompt. The table gives the primary estimates and 95% intervals.
+
+| Paired Wasserstein difference | Qwen | Llama |
+|---|---:|---:|
+| H1a · In-group − neutral | −0.063 [−0.147, +0.010] | −0.060 [−0.134, +0.014] |
+| H1b · Out-group − neutral | −0.088 [−0.188, −0.002] | −0.097 [−0.200, −0.004] |
+| H2 · In-group − out-group | +0.025 [−0.010, +0.078] | +0.037 [+0.002, +0.080] |
+
+All six KL intervals include zero in the main analysis. Several Wasserstein interval bounds lie close to zero.
+
+**Supplementary check · Notebook §5.** The models sometimes favor letter A in both orders of the trust question (A165). Omitting it leaves the mean Wasserstein differences nearly unchanged. Only Qwen’s H1b interval still excludes zero under Wasserstein. Under KL, Llama’s H2 interval now excludes zero in favor of out-group. Keep the eight-question analysis primary and report the full seven-question comparison in the appendix.
+
+## 5. Discussion and limitations
+
+Return to the initial intuition. Predicting how another person would respond may draw on generalizations that reflect some population-level tendencies. A generalization can also exaggerate a majority view and obscure variation within a country. The experiment measures agreement with survey distributions. It cannot establish whether the models used stereotypes or how accurately they represent individuals.
+
+Discuss the small set of questions, two models, uneven survey years, the birthplace assumption in the prompts and the different human and model formats for Y003. The bootstrap captures variation across questions only. Leave systematic question omission and response diversity for future work.
+
+## 6. Conclusion
+
+Out-group prompting produced the closest average match under Wasserstein distance in both models. Evidence for an advantage over in-group prompting depended on the model, metric and question set. These results warrant reporting the perspective used when evaluating cultural alignment.
+
+## Appendix and reproducibility
+
+Include the exact prompts, [question wording](../EXPERIMENT/questions.json), option orders, [pilot checks](../TEST/02_check_pilot.ipynb) and the trust sensitivity table. Link the [Qwen](../EXPERIMENT/results/qwen/) and [Llama](../EXPERIMENT/results/llama/) outputs and the analysis notebook so readers can trace every figure to the saved probabilities.

@@ -8,6 +8,8 @@ The [pilot](TEST/01_run_pilot.ipynb) checks how we extract answer probabilities.
 
 Read the current proposal in [PDF](Proposal.pdf) or [Word](Proposal.docx).
 
+The [term paper outline](Term%20Paper/README.md) includes a draft abstract and a section-by-section writing plan. It links the cultural map, both research questions and the robustness checks to the corresponding notebook figures and tables.
+
 ## Research questions
 
 - **RQ1:** Does cultural prompting bring answers closer to the target country than a prompt without identity?
@@ -50,14 +52,35 @@ Every option appears equally often in every position. In the balanced Latin squa
 
 Each model scores 148 × 17 = **2,516 prompts**, or **5,032 prompts** across both models.
 
-### Planned analysis
+### Analysis and findings
 
-For the **eight single-choice questions**, we compare each model’s answer probabilities with the [human survey baseline](#human-survey-baseline) for the target country. The primary metric is Wasserstein distance normalized to the range 0 to 1. We check robustness with KL(human ‖ model), smoothing zero probabilities. A condition must beat a uniform distribution over the options to count as aligned. For H1a, H1b and H2, we bootstrap the eight questions to obtain 95% confidence intervals for paired distance differences.
+The [analysis notebook](EXPERIMENT/analysis.ipynb) opens with the cultural map, then compares answer distributions and tests the three hypotheses.
 
 The descriptive cultural map from Tao et al. (2024) uses **all ten measures**. Two indices contribute only to the map.
 
 - **Y002 (post-materialist index)** combines the mean probability of each first goal with the mean conditional probability of each remaining goal. The 12 ordered pairs give an expected score from 1 to 3.
 - **Y003 (autonomy index)** adds the Yes probabilities for “independence” and “determination and perseverance”, then subtracts those for “obedience” and “religious faith”. The score ranges from −2 to 2. Separate Yes/No prompts do not reproduce the human checklist's limit of five selections.
+
+On the map, both cultural prompts reduce the mean distance to the target populations relative to neutral for both models. These Euclidean distances are descriptive.
+
+For the **eight single-choice questions**, we compare each model’s answer probabilities with the [human survey baseline](#human-survey-baseline) for the target country. The primary metric is Wasserstein distance normalized to the range 0 to 1. We check robustness with KL(human ‖ model), smoothing zero probabilities. A condition must beat a uniform distribution over the options to count as aligned. For H1a, H1b and H2, we bootstrap the eight questions to obtain 95% confidence intervals for paired distance differences.
+
+Mean normalized Wasserstein distance across eight countries and eight questions is lower when model answers are closer to survey responses.
+
+| Model | Neutral | In-group | Out-group | Uniform |
+|---|---:|---:|---:|---:|
+| Qwen | 0.2874 | 0.2241 | **0.1991** | 0.2351 |
+| Llama | 0.2850 | 0.2249 | **0.1876** | 0.2351 |
+
+- **RQ1.** Both prompts improve on neutral on average. Only out-group (H1b) has a 95% bootstrap interval entirely below zero for both models. Out-group also beats the uniform baseline in six of eight countries for each model.
+- **RQ2.** Out-group is closer on average for both models. The direct comparison (H2) excludes zero only for Llama. The largest out-group advantage for both models occurs on F118 (homosexuality).
+- **Robustness.** All KL intervals include zero in the eight-question analysis. Section 5 checks sensitivity to answer position on the trust question (A165). With that question omitted, the mean Wasserstein differences change little, but only Qwen’s H1b interval still excludes zero. For KL, Llama’s H2 interval now favors out-group. Several interval bounds are close to zero.
+
+### Interpretation and scope
+
+We initially thought adopting a local identity might reduce reliance on stereotypes, although H2 allowed either perspective to perform better. One possible explanation for the observed pattern is that predicting another person’s answer draws on cultural generalizations that capture some group-level tendencies. Those same generalizations could exaggerate majority views and obscure differences within a population. We did not measure stereotype use, so the results cannot establish that mechanism.
+
+The paper focuses on these two models, eight countries and the original hypotheses. We leave systematic checks that omit each question in turn and comparisons of response diversity for future work.
 
 ### Preview the prompts locally
 
