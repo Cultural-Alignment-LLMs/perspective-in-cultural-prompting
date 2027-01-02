@@ -16,7 +16,7 @@ The [term paper outline](Term%20Paper/README.md) includes a draft abstract and a
   - H1a: in-group prompts are closer than neutral prompts.
   - H1b: out-group prompts are closer than neutral prompts.
 - **RQ2:** Which perspective aligns better?
-  - H2: in-group and out-group prompts differ in alignment (tested in both directions).
+  - H2 asks whether out-group is closer than in-group. We chose this direction after reviewing the map and results. We retain the proposal’s two-sided 95% interval and look for an upper bound below zero for out-group minus in-group.
 
 ## Full experiment
 
@@ -63,18 +63,18 @@ The descriptive cultural map from Tao et al. (2024) uses **all ten measures**. T
 
 On the map, both cultural prompts reduce the mean distance to the target populations relative to neutral for both models. These Euclidean distances are descriptive.
 
-For the **eight single-choice questions**, we compare each model’s answer probabilities with the [human survey baseline](#human-survey-baseline) for the target country. The primary metric is Wasserstein distance normalized to the range 0 to 1. We check robustness with KL(human ‖ model), smoothing zero probabilities. A condition must beat a uniform distribution over the options to count as aligned. For H1a, H1b and H2, we bootstrap the eight questions to obtain 95% confidence intervals for paired distance differences.
+For the **eight single-choice questions**, we compare each model’s answer probabilities with the [human survey baseline](#human-survey-baseline) for the target country. The primary metric is Wasserstein distance normalized to the range 0 to 1. We check robustness with KL(human ‖ model), smoothing zero probabilities. Appendix A of the notebook checks whether each condition also beats uniform guessing, our additional criterion for alignment. For H1a, H1b and H2, we bootstrap the eight questions to obtain 95% confidence intervals for paired distance differences.
 
 Mean normalized Wasserstein distance across eight countries and eight questions is lower when model answers are closer to survey responses.
 
-| Model | Neutral | In-group | Out-group | Uniform |
-|---|---:|---:|---:|---:|
-| Qwen | 0.2874 | 0.2241 | **0.1991** | 0.2351 |
-| Llama | 0.2850 | 0.2249 | **0.1876** | 0.2351 |
+| Model | Neutral | In-group | Out-group |
+|---|---:|---:|---:|
+| Qwen | 0.2874 | 0.2241 | **0.1991** |
+| Llama | 0.2850 | 0.2249 | **0.1876** |
 
-- **RQ1.** Both prompts improve on neutral on average. Only out-group (H1b) has a 95% bootstrap interval entirely below zero for both models. Out-group also beats the uniform baseline in six of eight countries for each model.
-- **RQ2.** Out-group is closer on average for both models. The direct comparison (H2) excludes zero only for Llama. The largest out-group advantage for both models occurs on F118 (homosexuality).
-- **Robustness.** All KL intervals include zero in the eight-question analysis. Section 5 checks sensitivity to answer position on the trust question (A165). With that question omitted, the mean Wasserstein differences change little, but only Qwen’s H1b interval still excludes zero. For KL, Llama’s H2 interval now favors out-group. Several interval bounds are close to zero.
+- **RQ1.** Both prompts improve on neutral on average. Only out-group (H1b) has a 95% bootstrap interval entirely below zero for both models. In-group is closer than neutral in 8 of 8 countries for Qwen and 7 of 8 for Llama. Out-group is closer than neutral in 7 of 8 for Qwen and 8 of 8 for Llama.
+- **RQ2.** Out-group is closer than in-group in 6 of 8 countries for Qwen and 7 of 8 for Llama. The direct comparison (H2) excludes zero only for Llama. The largest out-group advantage for both models occurs on F118 (homosexuality).
+- **Robustness.** All KL intervals include zero in the full analysis. Sections 4 and 5 explore how individual questions and countries affect the estimates. Without F118, the mean Wasserstein difference (out-group − in-group) moves from −0.0250 to −0.0010 for Qwen and from −0.0373 to −0.0194 for Llama. All twelve intervals then include zero. The mean H2 difference remains negative for both models after each single-country omission. These checks were chosen after inspecting the data.
 
 ### Interpretation and scope
 

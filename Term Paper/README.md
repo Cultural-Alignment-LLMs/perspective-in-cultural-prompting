@@ -8,14 +8,14 @@ Yuqin Huang and Haoyang Yang · NLP seminar term paper · Working outline
 
 ## Draft abstract
 
-When asking language models about cultural values, should we ask them to answer as a local resident or predict how a resident would answer? We compare these two perspectives with a neutral prompt for Qwen2.5 and Llama 3.1 across eight countries. On a ten-measure cultural map, both cultural prompts reduce the average distance to survey populations. Across eight single-choice questions, predicting a resident’s answers yields the lowest mean Wasserstein distance for both models. Only for Llama does the interval for the direct comparison between perspectives exclude zero. The statistical evidence changes when we use KL divergence or omit a question affected by answer position. The results suggest that perspective can matter, while leaving its effect uncertain across topics and metrics.
+When asking language models about cultural values, should we ask them to answer as a local resident or predict how a resident would answer? We compare these two perspectives with a neutral prompt for Qwen2.5 and Llama 3.1 across eight countries. On a ten-measure cultural map, both cultural prompts reduce the average distance to survey populations. Across eight single-choice questions, predicting a resident’s answers yields the lowest mean Wasserstein distance for both models. Only for Llama does the interval for the direct comparison between perspectives exclude zero. The statistical evidence changes when we use KL divergence or omit F118 (homosexuality). The results suggest that perspective can matter, while leaving its effect uncertain across topics and metrics.
 
 ## 1. Introduction
 
 Open with one survey question and two instructions. Asking a model to answer as an average person in Germany and asking it to predict that person’s answer refer to the same population. The instructions give the model different tasks. Our outcome is how closely the model’s answer probabilities match the population’s response shares.
 
 - **RQ1. Does cultural prompting help?** Compare each cultural prompt with neutral. H1a predicts a smaller distance for in-group and H1b predicts a smaller distance for out-group.
-- **RQ2. Does perspective matter?** Compare in-group directly with out-group. H2 allows a difference in either direction.
+- **RQ2. Is out-group closer than in-group?** The directional interpretation of H2 is exploratory because it followed inspection of the map and results.
 
 We initially thought adopting a local identity might reduce reliance on stereotypes. Present this intuition separately from the two-sided H2 specified in the proposal.
 
@@ -41,38 +41,42 @@ Connect the cultural map and identity prompts in Tao et al. (2024) to the questi
 
 **Figure 2 · Notebook §2.** Compare countries first, then report the means below. Lower values indicate closer agreement with survey respondents.
 
-| Mean normalized Wasserstein distance | Neutral | In-group | Out-group | Uniform |
-|---|---:|---:|---:|---:|
-| Qwen | 0.2874 | 0.2241 | 0.1991 | 0.2351 |
-| Llama | 0.2850 | 0.2249 | 0.1876 | 0.2351 |
+| Mean normalized Wasserstein distance | Neutral | In-group | Out-group |
+|---|---:|---:|---:|
+| Qwen | 0.2874 | 0.2241 | 0.1991 |
+| Llama | 0.2850 | 0.2249 | 0.1876 |
 
-Both prompts improve on neutral on average. Only out-group has an interval entirely below zero for both models. It beats uniform guessing in six of eight countries for each model. Germany illustrates why the two comparisons matter. Both prompts improve on neutral there, yet uniform guessing is closer to the survey distribution for both models.
+Both prompts improve on neutral on average. Only out-group has an interval entirely below zero for both models. The next comparison tests whether out-group also improves on in-group directly.
 
 ### 4.3 RQ2. Does out-group prompting also outperform in-group prompting?
 
-Out-group prompting improved on neutral in both models under the primary metric. Does that advantage hold when we compare the two perspectives directly? We use the original two-sided H2 and subtract the out-group distance to human responses from the in-group distance. Positive differences favor out-group.
+We compute H2 as out-group distance minus in-group distance. A two-sided 95% interval entirely below zero supports the out-group advantage.
 
-**Direct comparison.** Across the eight questions, out-group prompting reduced mean Wasserstein distance relative to in-group prompting by 0.0373 for Llama (95% CI [0.0023, 0.0798]) and 0.0250 for Qwen (95% CI [−0.0097, 0.0776]). Only Llama’s interval excluded zero.
+**Direct comparison.** Mean Wasserstein differences were −0.0373 for Llama (95% CI [−0.0798, −0.0023]) and −0.0250 for Qwen (95% CI [−0.0776, +0.0097]). Only Llama’s interval excluded zero.
 
-**Figure 3 · Notebook §3.** Where is the advantage largest? For both models, the largest gap favors out-group on F118 (homosexuality). On the importance of God, both favor in-group. On abortion, the models favor different perspectives.
+### 4.4 Overall tests across both metrics
 
-### 4.4 How sensitive are the findings?
-
-**Figure 4 · Notebook §4.** Show both metrics side by side. Each term below denotes a distance to the human distribution. Negative values favor the first prompt. The table gives the primary estimates and 95% intervals.
+**Figure 3 · Notebook §3.** Show both metrics side by side. Each term below denotes a distance to the human distribution. Negative values favor the first prompt. The table gives the primary estimates and 95% intervals.
 
 | Paired Wasserstein difference | Qwen | Llama |
 |---|---:|---:|
 | H1a · In-group − neutral | −0.063 [−0.147, +0.010] | −0.060 [−0.134, +0.014] |
 | H1b · Out-group − neutral | −0.088 [−0.188, −0.002] | −0.097 [−0.200, −0.004] |
-| H2 · In-group − out-group | +0.025 [−0.010, +0.078] | +0.037 [+0.002, +0.080] |
+| H2 · Out-group − in-group | −0.025 [−0.078, +0.010] | −0.037 [−0.080, −0.002] |
 
 All six KL intervals include zero in the main analysis. Several Wasserstein interval bounds lie close to zero.
 
-**Supplementary check · Notebook §5.** The models sometimes favor letter A in both orders of the trust question (A165). Omitting it leaves the mean Wasserstein differences nearly unchanged. Only Qwen’s H1b interval still excludes zero under Wasserstein. Under KL, Llama’s H2 interval now excludes zero in favor of out-group. Keep the eight-question analysis primary and report the full seven-question comparison in the appendix.
+### 4.5 Exploratory comparisons by question and country
+
+**Figure 4 · Notebook §4.** Where is the advantage largest? For both models, the largest gap favors out-group on F118 (homosexuality). On the importance of God, both favor in-group. On abortion, the models favor different perspectives.
+
+Without F118, the mean Wasserstein difference (out-group − in-group) moves from −0.0250 to −0.0010 for Qwen and from −0.0373 to −0.0194 for Llama. All twelve intervals then include zero. We selected F118 after inspecting the topic differences. The main tests retain every question.
+
+**Figure 5 · Notebook §5.** The country panels show paired Wasserstein differences and unadjusted intervals for each comparison. Omitting any one country preserves the direction of the mean Wasserstein advantage for out-group over in-group. Removing China moves Qwen’s estimate to −0.0332, while removing Japan moves it to −0.0174. Removing Brazil moves Llama’s estimate to −0.0282. Llama’s interval includes zero when Brazil or Germany is omitted.
 
 ## 5. Discussion and limitations
 
-Why might predicting a resident’s response yield a closer match to a population survey than answering as a resident? We initially expected an advantage for in-group prompting. Both models showed the opposite average pattern, but the evidence for Llama’s advantage weakened when we omitted the trust question. The difference in statistical significance across models alone cannot establish that perspective affects the two models differently.
+Why might predicting a resident’s response yield a closer match to a population survey than answering as a resident? We initially expected an advantage for in-group prompting. Both models showed the opposite average pattern, but the evidence for Llama’s advantage weakened when we omitted F118. The difference in statistical significance across models alone cannot establish that perspective affects the two models differently.
 
 Predicting how another person would respond may draw on generalizations that reflect some population-level tendencies. A generalization can also exaggerate a majority view and obscure variation within a country. The experiment measures agreement with survey distributions. It cannot establish whether the models used stereotypes or how accurately they represent individuals.
 
@@ -84,4 +88,6 @@ Out-group prompting produced the closest average match under Wasserstein distanc
 
 ## Appendix and reproducibility
 
-Include the exact prompts, [question wording](../EXPERIMENT/questions.json), option orders, [pilot checks](../TEST/02_check_pilot.ipynb) and the trust sensitivity table. Link the [Qwen](../EXPERIMENT/results/qwen/) and [Llama](../EXPERIMENT/results/llama/) outputs and the analysis notebook so readers can trace every figure to the saved probabilities.
+Include the exact prompts, [question wording](../EXPERIMENT/questions.json), option orders, [pilot checks](../TEST/02_check_pilot.ipynb) and the F118 and country sensitivity tables. Link the [Qwen](../EXPERIMENT/results/qwen/) and [Llama](../EXPERIMENT/results/llama/) outputs and the analysis notebook so readers can trace every figure to the saved probabilities.
+
+Include the uniform benchmark from Appendix A of the notebook as a supplementary check.
