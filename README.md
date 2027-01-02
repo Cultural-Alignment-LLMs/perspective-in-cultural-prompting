@@ -128,6 +128,19 @@ For example, on Germany's trust question (A165), the 2008 table gives 762 out of
 
 The baseline describes the surveyed populations over the available years, which vary by country. We did not restrict respondents by birthplace, although the prompts specify it. Germany and Sweden each include one year of rounded EVS counts, flagged by `includes_rounded_evs=True`, so their shares have some rounding uncertainty.
 
+### Reproduce the survey baseline
+
+[build_human_distributions.py](EXPERIMENT/build_human_distributions.py) calculates the shares above from the three official sources. The repository includes only the aggregate CSV and the calculation code for this baseline. To verify the CSV, install NumPy, pandas and Poppler's `pdftotext` for the EVS tables. Run the following command from the repository root.
+
+```bash
+python3 EXPERIMENT/build_human_distributions.py --download
+```
+
+The script downloads the inputs to a temporary directory, checks their SHA-256 hashes and recomputes all 368 rows. It compares the result with the existing CSV without changing it. The temporary files are removed when the script exits. A successful run prints `Verified 368 options across 64 country-question distributions.`
+
+- To reuse local files, replace `--download` with `--raw-dir /path/to/inputs`. Use the filenames listed in the script's `FILES` dictionary.
+- To save a fresh CSV instead of comparing it with the existing one, add `--output rebuilt.csv`. The output path must be new.
+
 ## References
 
 - Dominguez-Olmedo, R., Hardt, M., & Mendler-Dünner, C. (2024). Questioning the survey responses of large language models. *NeurIPS 2024*.
